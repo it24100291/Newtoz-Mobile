@@ -1,6 +1,6 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import { router } from 'expo-router';
+import { Link, router } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BrandMark } from '../components/BrandMark';
@@ -13,7 +13,10 @@ export default function WelcomeScreen() {
       <ScrollView contentContainerStyle={styles.page} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <BrandMark />
-          <View style={styles.sparkle}><MaterialCommunityIcons name="white-balance-sunny" size={18} color="#E9A92F" /></View>
+          <View style={styles.headerActions}>
+            {__DEV__ && <Link href="/components-preview" style={styles.previewLink}>UI kit</Link>}
+            <View style={styles.sparkle}><MaterialCommunityIcons name="white-balance-sunny" size={18} color="#E9A92F" /></View>
+          </View>
         </View>
         <View style={styles.hero}>
           <View style={styles.heroGlow} />
@@ -42,6 +45,8 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.canvas },
   page: { paddingHorizontal: 22, paddingBottom: 30 },
   header: { height: 58, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  headerActions: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  previewLink: { color: colors.navy, backgroundColor: '#FFFFFF', borderColor: colors.line, borderWidth: 1, borderRadius: 12, overflow: 'hidden', paddingHorizontal: 12, paddingVertical: 10, fontSize: 12, fontWeight: '800' },
   sparkle: { width: 42, height: 42, borderRadius: 15, backgroundColor: colors.paper, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.line },
   hero: { alignItems: 'center', paddingTop: 13, paddingBottom: 25, position: 'relative' },
   heroGlow: { position: 'absolute', top: 24, width: 190, height: 190, borderRadius: 100, backgroundColor: '#D9F5F0' },
