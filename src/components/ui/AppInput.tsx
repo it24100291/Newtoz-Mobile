@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps, type ViewStyle } from 'react-native';
 import { useAppTheme } from '../../theme/ThemeProvider';
 
@@ -42,7 +43,7 @@ export function AppInput({
           },
         ]}
       >
-        {isSearch && <Text style={[styles.searchGlyph, { color: colors.textMuted }]} accessibilityElementsHidden>⌕</Text>}
+        {isSearch && <MaterialCommunityIcons name="magnify" size={21} color={colors.textMuted} accessibilityElementsHidden />}
         <TextInput
           {...inputProps}
           accessibilityLabel={label}
@@ -74,7 +75,6 @@ const styles = StyleSheet.create({
   container: { gap: 6 },
   label: { fontWeight: '700' },
   inputFrame: { minHeight: 48, borderWidth: 1, paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center', gap: 8 },
-  searchGlyph: { fontSize: 24, lineHeight: 27 },
   input: { flex: 1, minWidth: 0, paddingVertical: 10 },
   actionText: { fontSize: 12, fontWeight: '700' },
   errorText: { lineHeight: 17 },

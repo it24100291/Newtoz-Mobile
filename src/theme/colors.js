@@ -2,6 +2,7 @@ export const colors = {
   navy: '#173B68',
   ink: '#18365E',
   muted: '#647A98',
+  teal: '#36A992',
   paper: '#FFFFFF',
   canvas: '#F5FAFD',
   line: '#D9E8F2',

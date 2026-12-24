@@ -40,16 +40,16 @@ export function App() {
 
 ### AppButton
 
-Props include `label`, `onPress`, `variant`, `disabled`, `loading`, and standard pressable accessibility props. Variants: `primary`, `secondary`, `outline`. Disabled and loading states prevent repeated presses; loading shows an activity indicator.
+Props include `title`, `onPress`, `variant`, `disabled`, `loading`, and standard pressable accessibility props. Variants: `primary`, `secondary`, `outline`, and `disabled`. Loading shows an activity indicator and prevents repeated presses.
 
 ```tsx
-<AppButton label="Continue" onPress={onContinue} variant="primary" />
-<AppButton label="Save" onPress={onSave} variant="outline" loading={saving} />
+<AppButton title="Continue" onPress={onContinue} variant="primary" />
+<AppButton title="Save" onPress={onSave} variant="outline" loading={saving} />
 ```
 
 ### AppCard
 
-Use `variant="basic"` for general content, `variant="information"` for supporting information, or `variant="summary"` with `title` and `value` for dashboard metrics. Supports children and optional press handling.
+Use `variant="basic"` for general content, `variant="information"` for supporting information, or `variant="summary"` with `title` and `value` for dashboard metrics. Basic and information cards support children; all variants support an accessory element.
 
 ```tsx
 <AppCard variant="information" title="Account" description="Your profile is ready." />
@@ -58,24 +58,24 @@ Use `variant="basic"` for general content, `variant="information"` for supportin
 
 ### AppToast
 
-Toast kinds: `success`, `error`, `warning`, `information`. It is controlled through `visible` and `onDismiss`, with an optional message/title. It dismisses after 4 seconds by default. Set `autoDismissMs={0}` for manual dismissal only.
+Toast variants: `success`, `error`, `warning`, `information`. It is controlled through `visible` and `onDismiss`, with a required message and an optional title. It dismisses after 4 seconds by default. Set `autoDismissMs={0}` for manual dismissal only.
 
 ```tsx
-<AppToast visible={visible} kind="success" message="Changes saved" onDismiss={() => setVisible(false)} />
+<AppToast visible={visible} variant="success" message="Changes saved" onDismiss={() => setVisible(false)} />
 ```
 
 ### AppInput
 
-Input types: `text`, `password`, `search`. Supports `label`, `placeholder`, controlled value/change props, `error`, and `disabled`. Password inputs include a visibility toggle; search inputs show a search icon.
+Input variants: `text`, `password`, `search`. Supports required `label` and `placeholder`, controlled value/change props, `errorMessage`, and `disabled`. Password inputs include a visibility toggle; search inputs show a search icon.
 
 ```tsx
-<AppInput label="Email" value={email} onChangeText={setEmail} error={emailError} />
-<AppInput type="password" label="Password" value={password} onChangeText={setPassword} />
+<AppInput label="Email" placeholder="name@example.com" value={email} onChangeText={setEmail} errorMessage={emailError} />
+<AppInput variant="password" label="Password" placeholder="Enter your password" value={password} onChangeText={setPassword} />
 ```
 
 ### AppBadge
 
-Compact status label with `neutral`, `success`, `error`, `warning`, or `info` variant and customizable text.
+Compact status label with `neutral`, `success`, `error`, `warning`, or `information` variant and customizable text.
 
 ```tsx
 <AppBadge label="Active" variant="success" />
