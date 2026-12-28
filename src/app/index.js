@@ -44,6 +44,14 @@ export default function WelcomeScreen() {
             <RoleCard key={key} role={role} onPress={() => router.push(`/portal/${key}`)} />
           ))}
         </View>
+        <Pressable accessibilityRole="button" onPress={() => router.push('/competitions')} style={styles.competitionCard}>
+          <View style={styles.competitionIcon}><MaterialCommunityIcons name="trophy-outline" size={23} color={colors.teal} /></View>
+          <View style={styles.competitionCopy}>
+            <Text style={styles.competitionTitle}>Competition registration</Text>
+            <Text style={styles.competitionDescription}>Register as an individual or with a team</Text>
+          </View>
+          <MaterialCommunityIcons name="chevron-right" size={22} color={colors.muted} />
+        </Pressable>
         <View style={styles.footer}><MaterialCommunityIcons name="heart" size={14} color="#60BCA9" /><Text style={styles.footerText}>Made for every step of your learning journey</Text></View>
       </ScrollView>
     </SafeAreaView>
@@ -74,6 +82,11 @@ const styles = StyleSheet.create({
   sectionTitle: { color: colors.ink, fontSize: 20, fontWeight: '800', letterSpacing: -0.4 },
   sectionHint: { marginTop: 4, color: colors.muted, fontSize: 12 },
   cards: { gap: 12 },
+  competitionCard: { minHeight: 76, marginTop: 17, paddingHorizontal: 14, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 18, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.paper },
+  competitionIcon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#E7F6F2' },
+  competitionCopy: { flex: 1, gap: 3 },
+  competitionTitle: { color: colors.navy, fontSize: 14, fontWeight: '800' },
+  competitionDescription: { color: colors.muted, fontSize: 11 },
   footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, marginTop: 23 },
   footerText: { color: colors.muted, fontSize: 11, fontWeight: '600' },
 });
