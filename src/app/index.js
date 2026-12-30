@@ -45,7 +45,7 @@ export default function WelcomeScreen() {
           </View>
           <Text style={styles.heading}>Learn anytime{'\n'}and fly high.</Text>
 
-          <Pressable accessibilityRole="button" onPress={() => router.push('/roles')} style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}>
+          <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/roles', params: { intent: 'signup' } })} style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}>
             <Text style={styles.primaryButtonText}>Get started</Text>
           </Pressable>
           <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/roles', params: { intent: 'signin' } })} style={({ pressed }) => [styles.secondaryButton, pressed && styles.pressed]}>

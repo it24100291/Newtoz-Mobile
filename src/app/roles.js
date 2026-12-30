@@ -34,9 +34,13 @@ const roleOptions = [
 export default function RoleSelectionScreen() {
   const { intent } = useLocalSearchParams();
   const isSignIn = intent === 'signin';
+  const roleIntent = isSignIn ? 'signin' : 'signup';
 
   function selectRole(role) {
-    router.push(`/portal/${role.key}`);
+    router.push({
+      pathname: '/portal/[role]',
+      params: { role: role.key, intent: roleIntent },
+    });
   }
 
   return (
@@ -48,7 +52,7 @@ export default function RoleSelectionScreen() {
           </Pressable>
           <Text style={styles.heading}>Who is using{ '\n' }Newtoz?</Text>
         </View>
-        <Text style={styles.hint}>{isSignIn ? 'Choose your portal to sign in.' : 'Choose the portal that fits you.'}</Text>
+        <Text style={styles.hint}>{isSignIn ? 'Choose your portal to sign in.' : 'Choose your portal to create an account.'}</Text>
 
         <View style={styles.cards}>
           {roleOptions.map((role) => (
