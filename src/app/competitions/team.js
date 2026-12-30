@@ -126,6 +126,12 @@ function TeamRegistrationContent() {
                 {preview.members.map((member, index) => <PreviewRow key={member.id} label={`Member ${index + 1}`} value={`${member.firstName.trim()} ${member.lastName.trim()} · ${member.email}`} colors={colors} />)}
               </AppCard>
             )}
+            {preview && (
+              <AppCard variant="information" title="Payment screen previews" description="These screens use sample payment values. No payment will be processed.">
+                <AppButton title="Preview payment success" onPress={() => router.push({ pathname: '/competitions/payment-success', params: { eventName: preview.competition.trim(), registrationType: 'Team', participantName: `${preview.leaderFirstName.trim()} ${preview.leaderLastName.trim()}`, participantEmail: preview.leaderEmail, teamName: preview.teamName.trim() } })} fullWidth />
+                <AppButton title="Preview payment failure" variant="outline" onPress={() => router.push({ pathname: '/competitions/payment-failure', params: { eventName: preview.competition.trim(), registrationType: 'Team', participantName: `${preview.leaderFirstName.trim()} ${preview.leaderLastName.trim()}`, participantEmail: preview.leaderEmail, teamName: preview.teamName.trim() } })} fullWidth />
+              </AppCard>
+            )}
             <AppButton title="Back to competition choices" variant="outline" onPress={() => router.replace('/competitions')} fullWidth />
           </View>
         </ScrollView>
