@@ -22,11 +22,18 @@ function Field({ label, icon, ...inputProps }) {
 }
 
 export default function PortalAccessScreen() {
-  const { role: roleParam } = useLocalSearchParams();
+  const { role: roleParam, intent: intentParam } = useLocalSearchParams();
   const roleKey = Array.isArray(roleParam) ? roleParam[0] : roleParam;
+  const intent = Array.isArray(intentParam) ? intentParam[0] : intentParam;
+  return <PortalAccessContent key={`${roleKey || ''}:${intent || ''}`} roleKey={roleKey} intent={intent} />;
+}
+
+function PortalAccessContent({ roleKey, intent }) {
+  const forceSignIn = intent === 'signin';
+  const forceSignUp = intent === 'signup';
   const role = roleConfig[roleKey];
   const { isReady, isAuthenticated, login, logout, portal, user } = useAuth();
-  const [mode, setMode] = useState('login');
+  const [mode, setMode] = useState(() => forceSignUp ? 'signup' : 'login');
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -39,13 +46,13 @@ export default function PortalAccessScreen() {
   const [formSuccess, setFormSuccess] = useState('');
 
   useEffect(() => {
-    if (!isReady || !isAuthenticated || !portal) return;
+    if (!isReady || !isAuthenticated || !portal || forceSignIn || forceSignUp) return;
     if (portal === 'student') {
       router.replace('/student');
     } else if (roleKey && portal !== roleKey) {
       router.replace(`/portal/${portal}`);
     }
-  }, [isAuthenticated, isReady, portal, roleKey]);
+  }, [forceSignIn, forceSignUp, isAuthenticated, isReady, portal, roleKey]);
 
   async function submit() {
     if (submitting) return;
@@ -120,6 +127,8 @@ export default function PortalAccessScreen() {
       const session = await login(normalizedEmail, password);
       if (session.portal === 'student') {
         router.replace('/student');
+      } else {
+        router.replace(`/portal/${session.portal}`);
       }
     } catch (error) {
       setFormError(error instanceof Error ? error.message : 'Sign in failed. Please try again.');
@@ -146,7 +155,7 @@ export default function PortalAccessScreen() {
     return <SafeAreaView style={styles.safe} edges={['top', 'bottom']}><View style={styles.loading}><ActivityIndicator color={role.accent} /></View></SafeAreaView>;
   }
 
-  if (isAuthenticated && user && portal === roleKey) {
+  if (isAuthenticated && user && portal === roleKey && !forceSignIn && !forceSignUp) {
     const displayName = [user.firstName, user.lastName].filter(Boolean).join(' ') || user.email || 'there';
     return (
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
@@ -157,7 +166,12 @@ export default function PortalAccessScreen() {
             <Text style={[styles.rolePillText, { color: role.accent }]}>{role.label} portal</Text>
           </View>
           <Text style={styles.heading}>Welcome, {displayName}</Text>
-          <Text style={styles.supporting}>Youâ€™re signed in. Your portal dashboard will be available here.</Text>
+            <Text style={styles.supporting}>You&apos;re signed in. Your portal dashboard will be available here.</Text>
+            {portal === 'student' && (
+              <Pressable accessibilityRole="button" onPress={() => router.push('/student/courses')} style={[styles.submit, { backgroundColor: role.accent }]}>
+                <Text style={styles.submitText}>My Courses</Text>
+              </Pressable>
+            )}
           <Pressable accessibilityRole="button" onPress={logout} style={[styles.submit, { backgroundColor: role.accent }]}>
             <Text style={styles.submitText}>Sign out</Text>
           </Pressable>
@@ -180,34 +194,40 @@ export default function PortalAccessScreen() {
           <View style={styles.loginContent}>
             <View style={styles.intro}>
               <Text style={styles.heading}>{mode === 'login' ? 'Welcome back' : 'Let\'s get started'}</Text>
-              <Text style={styles.supporting}>{mode === 'login' ? 'Sign in to continue your learning journey.' : 'Create your Student account.'}</Text>
+              <Text style={styles.supporting}>{mode === 'login' ? 'Sign in to continue your learning journey.' : `Create your ${role.label} account.`}</Text>
             </View>
-            {roleKey === 'student' && (
-              <Pressable accessibilityRole="button" onPress={() => {
-                setFormError('');
-                setFormSuccess('');
-                setSignupStep('details');
-                setChallengeToken('');
-                setMode((current) => current === 'login' ? 'signup' : 'login');
-              }} style={styles.modeSwitch}>
-                <Text style={styles.modeSwitchText}>{mode === 'login' ? 'New to Newtoz? ' : 'Already have an account? '}</Text>
-                <Text style={styles.modeSwitchAction}>{mode === 'login' ? 'Create account' : 'Sign in'}</Text>
-              </Pressable>
-            )}
+            <Pressable accessibilityRole="button" onPress={() => {
+              setFormError('');
+              setFormSuccess('');
+              setSignupStep('details');
+              setChallengeToken('');
+              setMode((current) => current === 'login' ? 'signup' : 'login');
+            }} style={styles.modeSwitch}>
+              <Text style={styles.modeSwitchText}>{mode === 'login' ? 'New to Newtoz? ' : 'Already have an account? '}</Text>
+              <Text style={styles.modeSwitchAction}>{mode === 'login' ? 'Create account' : 'Sign in'}</Text>
+            </Pressable>
             <View style={styles.formCard}>
               {mode === 'signup' && signupStep === 'details' && <Field label="First name" placeholder="Enter your first name" value={firstName} onChangeText={setFirstName} autoCapitalize="words" maxLength={80} />}
               {mode === 'signup' && signupStep === 'details' && <Field label="Last name" placeholder="Enter your last name" value={lastName} onChangeText={setLastName} autoCapitalize="words" maxLength={80} />}
               <Field label="Email" placeholder="you@example.com" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" editable={mode !== 'signup' || signupStep === 'details'} />
               {mode !== 'signup' || signupStep === 'details' ? <Field label="Password" placeholder="Enter your password" value={password} onChangeText={setPassword} secureTextEntry={!showPassword} autoCapitalize="none" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} /> : null}
-              {mode === 'signup' && signupStep === 'verify' && <Field label="6-digit verification code" placeholder="Enter the code sent to your email" value={challengeToken} onChangeText={(value) => setChallengeToken(value.replace(/\D/g, '').slice(0, 6))} keyboardType="number-pad" autoComplete="one-time-code" maxLength={6} />}
+              {mode === 'signup' && roleKey === 'student' && signupStep === 'verify' && <Field label="6-digit verification code" placeholder="Enter the code sent to your email" value={challengeToken} onChangeText={(value) => setChallengeToken(value.replace(/\D/g, '').slice(0, 6))} keyboardType="number-pad" autoComplete="one-time-code" maxLength={6} />}
               {mode !== 'signup' || signupStep === 'details' ? <Pressable onPress={() => setShowPassword((visible) => !visible)} accessibilityRole="button" style={styles.passwordToggle}>
                 <MaterialCommunityIcons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={17} color={colors.muted} />
                 <Text style={styles.passwordToggleText}>{showPassword ? 'Hide password' : 'Show password'}</Text>
               </Pressable> : null}
+              {mode === 'signup' && roleKey !== 'student' && <Text style={styles.supporting}>{role.label} signup preview only. Registration is not connected, and these details will not be submitted.</Text>}
               {formSuccess ? <Text accessibilityRole="alert" style={styles.formSuccess}>{formSuccess}</Text> : null}
               {formError ? <Text accessibilityRole="alert" style={styles.formError}>{formError}</Text> : null}
-              <Pressable accessibilityRole="button" disabled={submitting} onPress={submit} style={({ pressed }) => [styles.submit, pressed && !submitting && styles.pressed, submitting && styles.submitDisabled]}>
-                {submitting ? <ActivityIndicator color="#FFF9EF" /> : <><Text style={styles.submitText}>{mode === 'login' ? 'Sign in' : signupStep === 'details' ? 'Send verification code' : 'Create account'}</Text><MaterialCommunityIcons name="arrow-right" size={20} color="#FFF9EF" /></>}
+              <Pressable accessibilityRole="button" disabled={submitting || (mode === 'signup' && roleKey !== 'student')} onPress={submit} style={({ pressed }) => [styles.submit, pressed && !submitting && styles.pressed, (submitting || (mode === 'signup' && roleKey !== 'student')) && styles.submitDisabled]}>
+                {submitting ? <ActivityIndicator color="#FFF9EF" /> : <><Text style={styles.submitText}>{mode === 'login' ? 'Sign in' : roleKey !== 'student' ? 'Registration unavailable' : signupStep === 'details' ? 'Send verification code' : 'Create account'}</Text>{mode === 'signup' && roleKey !== 'student' ? null : <MaterialCommunityIcons name="arrow-right" size={20} color="#FFF9EF" />}</>}
+              </Pressable>
+              <Pressable accessibilityRole="button" accessibilityState={{ disabled: true }} disabled style={styles.googleButton}>
+                <MaterialCommunityIcons name="google" size={20} color="#87949B" />
+                <Text style={styles.googleButtonText}>Continue with Google</Text>
+                <View style={styles.comingSoonBadge}>
+                  <Text style={styles.comingSoonText}>Coming Soon</Text>
+                </View>
               </Pressable>
               {mode === 'login' && <Pressable accessibilityRole="button" disabled={submitting} onPress={() => router.push({ pathname: '/forgot-password', params: { role: roleKey } })} style={styles.forgot}><Text style={styles.forgotText}>Forgotten your password?</Text></Pressable>}
             </View>
@@ -250,6 +270,10 @@ const styles = StyleSheet.create({
   submit: { minHeight: 60, borderRadius: 34, marginTop: 9, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 11, backgroundColor: '#003D42' },
   submitText: { color: '#FFF9EF', fontSize: 18, fontWeight: '800' },
   submitDisabled: { opacity: 0.72 },
+  googleButton: { minHeight: 52, borderRadius: 28, borderWidth: 1, borderColor: '#CBD5D7', marginTop: 12, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9, backgroundColor: '#F1F4F4', opacity: 0.72 },
+  googleButtonText: { color: '#68777D', fontSize: 15, fontWeight: '700' },
+  comingSoonBadge: { borderRadius: 10, paddingHorizontal: 7, paddingVertical: 3, backgroundColor: '#DDE5E6' },
+  comingSoonText: { color: '#5F6D72', fontSize: 9, fontWeight: '800' },
   rolePill: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 20, paddingHorizontal: 11, paddingVertical: 6 },
   rolePillText: { fontSize: 11, fontWeight: '800' },
   pressed: { opacity: 0.82, transform: [{ scale: 0.99 }] },

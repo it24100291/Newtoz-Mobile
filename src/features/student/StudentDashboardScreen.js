@@ -24,7 +24,6 @@ const unavailableMessages = {
   notifications: 'Notifications are not available in the mobile app yet.',
   class: 'A live class link is not available yet.',
   learning: 'Learning content is not connected in the mobile app yet.',
-  learn: 'The Learn section is not available in the mobile app yet.',
   tasks: 'The Tasks section is not available in the mobile app yet.',
   messages: 'Messages are not available in the mobile app yet.',
   profile: 'The student profile section is not available in the mobile app yet.',
@@ -151,7 +150,7 @@ function StudentDashboardContent() {
         <SafeAreaView style={styles.navigationSafe} edges={['bottom']}>
           <View style={styles.bottomNavigation}>
             <NavigationItem label="Today" icon="home-outline" selected onPress={() => {}} />
-            <NavigationItem label="Learn" icon="book-open-variant" onPress={() => showUnavailable('Learn', unavailableMessages.learn)} />
+            <NavigationItem label="Learn" icon="book-open-variant" onPress={() => router.push('/student/courses')} />
             <NavigationItem label="Tasks" icon="checkbox-marked-outline" onPress={() => showUnavailable('Tasks', unavailableMessages.tasks)} />
             <NavigationItem label="Messages" icon="message-text-outline" onPress={() => showUnavailable('Messages', unavailableMessages.messages)} />
             <NavigationItem label="Me" icon="account-outline" onPress={() => showUnavailable('Profile', unavailableMessages.profile)} />
