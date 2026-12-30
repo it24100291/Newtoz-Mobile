@@ -14,7 +14,7 @@ function Field({ label, icon, ...inputProps }) {
     <View style={styles.fieldWrap}>
       <Text style={styles.label}>{label}</Text>
       <View style={styles.inputRow}>
-        <MaterialCommunityIcons name={icon} size={19} color={colors.muted} />
+        {icon ? <MaterialCommunityIcons name={icon} size={19} color={colors.muted} /> : null}
         <TextInput {...inputProps} style={styles.input} placeholderTextColor="#8A9BB0" />
       </View>
     </View>
@@ -39,7 +39,10 @@ export default function PortalAccessScreen() {
   const [formSuccess, setFormSuccess] = useState('');
 
   useEffect(() => {
-    if (isReady && isAuthenticated && portal && roleKey && portal !== roleKey) {
+    if (!isReady || !isAuthenticated || !portal) return;
+    if (portal === 'student') {
+      router.replace('/student');
+    } else if (roleKey && portal !== roleKey) {
       router.replace(`/portal/${portal}`);
     }
   }, [isAuthenticated, isReady, portal, roleKey]);
@@ -67,7 +70,7 @@ export default function PortalAccessScreen() {
         return;
       }
       if (password.length < 8 || password.length > 128 || !/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password)) {
-        setFormError('Use 8–128 characters with an uppercase letter, a lowercase letter, and a number.');
+        setFormError('Use 8â€“128 characters with an uppercase letter, a lowercase letter, and a number.');
         return;
       }
 
@@ -114,7 +117,10 @@ export default function PortalAccessScreen() {
 
     setSubmitting(true);
     try {
-      await login(normalizedEmail, password);
+      const session = await login(normalizedEmail, password);
+      if (session.portal === 'student') {
+        router.replace('/student');
+      }
     } catch (error) {
       setFormError(error instanceof Error ? error.message : 'Sign in failed. Please try again.');
     } finally {
@@ -151,7 +157,7 @@ export default function PortalAccessScreen() {
             <Text style={[styles.rolePillText, { color: role.accent }]}>{role.label} portal</Text>
           </View>
           <Text style={styles.heading}>Welcome, {displayName}</Text>
-          <Text style={styles.supporting}>You’re signed in. Your portal dashboard will be available here.</Text>
+          <Text style={styles.supporting}>Youâ€™re signed in. Your portal dashboard will be available here.</Text>
           <Pressable accessibilityRole="button" onPress={logout} style={[styles.submit, { backgroundColor: role.accent }]}>
             <Text style={styles.submitText}>Sign out</Text>
           </Pressable>
@@ -164,64 +170,48 @@ export default function PortalAccessScreen() {
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-          <View style={styles.topBar}>
+          <View style={styles.loginHero}>
             <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()} style={styles.backButton}>
-              <MaterialCommunityIcons name="arrow-left" size={21} color={colors.navy} />
+              <MaterialCommunityIcons name="chevron-left" size={29} color="#003D42" />
             </Pressable>
-            <BrandMark />
-            <View style={styles.topSpacer} />
+            <View style={styles.loginHalo} />
+            <Image source={require('../../../assets/images/tozy-mascot.avif')} style={styles.loginMascot} contentFit="contain" accessibilityLabel="Tozy, the NEWTOZ elephant mascot" />
           </View>
-
-          <View style={[styles.artPanel, { backgroundColor: role.tint }]}>
-            <View style={styles.artHalo} />
-            <Image source={role.image} style={styles.art} contentFit="contain" accessibilityLabel={`${role.label} portal`} />
-          </View>
-
-          <View style={styles.intro}>
-            <View style={[styles.rolePill, { backgroundColor: role.tint }]}>
-              <MaterialCommunityIcons name={role.icon} size={15} color={role.accent} />
-              <Text style={[styles.rolePillText, { color: role.accent }]}>{role.label} portal</Text>
+          <View style={styles.loginContent}>
+            <View style={styles.intro}>
+              <Text style={styles.heading}>{mode === 'login' ? 'Welcome back' : 'Let\'s get started'}</Text>
+              <Text style={styles.supporting}>{mode === 'login' ? 'Sign in to continue your learning journey.' : 'Create your Student account.'}</Text>
             </View>
-            <Text style={styles.heading}>{mode === 'login' ? 'Welcome back!' : 'Letâ€™s get started'}</Text>
-            <Text style={styles.supporting}>{mode === 'login' ? 'Sign in to continue your learning journey.' : 'Create your account and find your next step.'}</Text>
-          </View>
-
-          <View style={styles.formCard}>
-            <View style={styles.modeTabs}>
-              <Pressable onPress={() => { setFormError(''); setFormSuccess(''); setSignupStep('details'); setChallengeToken(''); setMode('login'); }} style={[styles.modeTab, mode === 'login' && styles.modeTabActive]}>
-                <Text style={[styles.modeText, mode === 'login' && styles.modeTextActive]}>Sign in</Text>
-              </Pressable>
-              <Pressable onPress={() => {
-                if (roleKey !== 'student') {
-                  setFormError('Student registration is available from the Student portal.');
-                  return;
-                }
+            {roleKey === 'student' && (
+              <Pressable accessibilityRole="button" onPress={() => {
                 setFormError('');
                 setFormSuccess('');
                 setSignupStep('details');
                 setChallengeToken('');
-                setMode('signup');
-              }} style={[styles.modeTab, mode === 'signup' && styles.modeTabActive]}>
-                <Text style={[styles.modeText, mode === 'signup' && styles.modeTextActive]}>Create account</Text>
+                setMode((current) => current === 'login' ? 'signup' : 'login');
+              }} style={styles.modeSwitch}>
+                <Text style={styles.modeSwitchText}>{mode === 'login' ? 'New to Newtoz? ' : 'Already have an account? '}</Text>
+                <Text style={styles.modeSwitchAction}>{mode === 'login' ? 'Create account' : 'Sign in'}</Text>
               </Pressable>
+            )}
+            <View style={styles.formCard}>
+              {mode === 'signup' && signupStep === 'details' && <Field label="First name" placeholder="Enter your first name" value={firstName} onChangeText={setFirstName} autoCapitalize="words" maxLength={80} />}
+              {mode === 'signup' && signupStep === 'details' && <Field label="Last name" placeholder="Enter your last name" value={lastName} onChangeText={setLastName} autoCapitalize="words" maxLength={80} />}
+              <Field label="Email" placeholder="you@example.com" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" editable={mode !== 'signup' || signupStep === 'details'} />
+              {mode !== 'signup' || signupStep === 'details' ? <Field label="Password" placeholder="Enter your password" value={password} onChangeText={setPassword} secureTextEntry={!showPassword} autoCapitalize="none" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} /> : null}
+              {mode === 'signup' && signupStep === 'verify' && <Field label="6-digit verification code" placeholder="Enter the code sent to your email" value={challengeToken} onChangeText={(value) => setChallengeToken(value.replace(/\D/g, '').slice(0, 6))} keyboardType="number-pad" autoComplete="one-time-code" maxLength={6} />}
+              {mode !== 'signup' || signupStep === 'details' ? <Pressable onPress={() => setShowPassword((visible) => !visible)} accessibilityRole="button" style={styles.passwordToggle}>
+                <MaterialCommunityIcons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={17} color={colors.muted} />
+                <Text style={styles.passwordToggleText}>{showPassword ? 'Hide password' : 'Show password'}</Text>
+              </Pressable> : null}
+              {formSuccess ? <Text accessibilityRole="alert" style={styles.formSuccess}>{formSuccess}</Text> : null}
+              {formError ? <Text accessibilityRole="alert" style={styles.formError}>{formError}</Text> : null}
+              <Pressable accessibilityRole="button" disabled={submitting} onPress={submit} style={({ pressed }) => [styles.submit, pressed && !submitting && styles.pressed, submitting && styles.submitDisabled]}>
+                {submitting ? <ActivityIndicator color="#FFF9EF" /> : <><Text style={styles.submitText}>{mode === 'login' ? 'Sign in' : signupStep === 'details' ? 'Send verification code' : 'Create account'}</Text><MaterialCommunityIcons name="arrow-right" size={20} color="#FFF9EF" /></>}
+              </Pressable>
+              {mode === 'login' && <Pressable accessibilityRole="button" disabled={submitting} onPress={() => router.push({ pathname: '/forgot-password', params: { role: roleKey } })} style={styles.forgot}><Text style={styles.forgotText}>Forgotten your password?</Text></Pressable>}
             </View>
-            {mode === 'signup' && signupStep === 'details' && <Field label="First name" icon="account-outline" placeholder="Enter your first name" value={firstName} onChangeText={setFirstName} autoCapitalize="words" maxLength={80} />}
-            {mode === 'signup' && signupStep === 'details' && <Field label="Last name" icon="account-outline" placeholder="Enter your last name" value={lastName} onChangeText={setLastName} autoCapitalize="words" maxLength={80} />}
-            <Field label="Email address" icon="email-outline" placeholder="you@example.com" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" editable={mode !== 'signup' || signupStep === 'details'} />
-            {mode !== 'signup' || signupStep === 'details' ? <Field label="Password" icon="lock-outline" placeholder="Enter your password" value={password} onChangeText={setPassword} secureTextEntry={!showPassword} autoCapitalize="none" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} /> : null}
-            {mode === 'signup' && signupStep === 'verify' && <Field label="6-digit verification code" icon="shield-check-outline" placeholder="Enter the code sent to your email" value={challengeToken} onChangeText={(value) => setChallengeToken(value.replace(/\D/g, '').slice(0, 6))} keyboardType="number-pad" autoComplete="one-time-code" maxLength={6} />}
-            {mode !== 'signup' || signupStep === 'details' ? <Pressable onPress={() => setShowPassword((visible) => !visible)} accessibilityRole="button" style={styles.passwordToggle}>
-              <MaterialCommunityIcons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={17} color={colors.muted} />
-              <Text style={styles.passwordToggleText}>{showPassword ? 'Hide password' : 'Show password'}</Text>
-            </Pressable> : null}
-            {formSuccess ? <Text accessibilityRole="alert" style={styles.formSuccess}>{formSuccess}</Text> : null}
-            {formError ? <Text accessibilityRole="alert" style={styles.formError}>{formError}</Text> : null}
-            {mode === 'login' && <Pressable accessibilityRole="button" disabled={submitting} onPress={() => router.push({ pathname: '/forgot-password', params: { role: roleKey } })} style={styles.forgot}><Text style={styles.forgotText}>Forgot password?</Text></Pressable>}
-            <Pressable accessibilityRole="button" disabled={submitting} onPress={submit} style={({ pressed }) => [styles.submit, { backgroundColor: role.accent }, pressed && !submitting && styles.pressed, submitting && styles.submitDisabled]}>
-              {submitting ? <ActivityIndicator color={colors.paper} /> : <><Text style={styles.submitText}>{mode === 'login' ? 'Sign in' : signupStep === 'details' ? 'Send verification code' : 'Create account'}</Text><MaterialCommunityIcons name="arrow-right" size={20} color={colors.paper} /></>}
-            </Pressable>
           </View>
-          <Text style={styles.terms}>By continuing, you agree to our <Text style={styles.termsLink}>Terms</Text> and <Text style={styles.termsLink}>Privacy Policy</Text>.</Text>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -229,43 +219,38 @@ export default function PortalAccessScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.canvas },
+  safe: { flex: 1, backgroundColor: '#FCFDFB' },
   flex: { flex: 1 },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   invalidRole: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, gap: 14 },
   signedIn: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 16 },
-  page: { paddingHorizontal: 22, paddingBottom: 28 },
-  topBar: { height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  backButton: { width: 40, height: 40, borderRadius: 14, backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
-  topSpacer: { width: 40 },
-  artPanel: { height: 176, borderRadius: 25, marginTop: 14, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  artHalo: { position: 'absolute', width: 135, height: 135, borderRadius: 70, backgroundColor: '#FFFFFFA8' },
-  art: { width: 155, height: 160 },
-  intro: { alignItems: 'center', marginTop: 19, marginBottom: 17 },
-  rolePill: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 20, paddingHorizontal: 11, paddingVertical: 6 },
-  rolePillText: { fontSize: 11, fontWeight: '800' },
-  heading: { color: colors.navy, fontSize: 28, fontWeight: '900', letterSpacing: -0.8, marginTop: 9 },
-  supporting: { color: colors.muted, fontSize: 13, marginTop: 5, textAlign: 'center' },
-  formCard: { backgroundColor: colors.paper, borderRadius: 24, padding: 18, borderWidth: 1, borderColor: colors.line },
-  modeTabs: { flexDirection: 'row', borderRadius: 14, backgroundColor: '#F1F6FA', padding: 4, marginBottom: 18 },
-  modeTab: { flex: 1, minHeight: 39, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-  modeTabActive: { backgroundColor: colors.paper },
-  modeText: { color: colors.muted, fontSize: 12, fontWeight: '700' },
-  modeTextActive: { color: colors.navy },
-  fieldWrap: { gap: 7, marginBottom: 13 },
-  label: { color: colors.ink, fontSize: 12, fontWeight: '700' },
-  inputRow: { minHeight: 49, borderRadius: 13, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  input: { flex: 1, color: colors.ink, fontSize: 14, paddingVertical: 10 },
-  passwordToggle: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 6, marginTop: -3, paddingVertical: 5 },
-  passwordToggleText: { color: colors.muted, fontSize: 11, fontWeight: '600' },
-  forgot: { alignSelf: 'flex-end', paddingVertical: 9 },
-  forgotText: { color: colors.navy, fontSize: 12, fontWeight: '700' },
+  page: { flexGrow: 1, paddingBottom: 24, backgroundColor: '#FCFDFB' },
+  loginHero: { height: 288, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', position: 'relative', backgroundColor: '#2CCFB2' },
+  backButton: { position: 'absolute', top: 8, left: 20, zIndex: 3, width: 42, height: 45, justifyContent: 'center' },
+  loginHalo: { position: 'absolute', width: 242, height: 242, borderRadius: 121, backgroundColor: '#FFF9EF' },
+  loginMascot: { width: 225, height: 242, zIndex: 1 },
+  loginContent: { width: '100%', maxWidth: 520, alignSelf: 'center', paddingHorizontal: 24, paddingBottom: 30 },
+  intro: { marginTop: 19, marginBottom: 12 },
+  heading: { color: '#00585D', fontSize: 39, lineHeight: 45, fontWeight: '900', letterSpacing: -0.9 },
+  supporting: { color: '#526C6D', fontSize: 14, lineHeight: 20, marginTop: 4 },
+  modeSwitch: { minHeight: 30, flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', marginBottom: 12 },
+  modeSwitchText: { color: '#526C6D', fontSize: 13 },
+  modeSwitchAction: { color: '#003D42', fontSize: 13, fontWeight: '800' },
+  formCard: { backgroundColor: 'transparent' },
+  fieldWrap: { gap: 7, marginBottom: 14 },
+  label: { color: '#18383A', fontSize: 18, lineHeight: 24, fontWeight: '800' },
+  inputRow: { minHeight: 55, borderRadius: 28, borderWidth: 2, borderColor: '#83A9A5', paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#FFFFFF' },
+  input: { flex: 1, minWidth: 0, color: '#18383A', fontSize: 17, paddingVertical: 10 },
+  passwordToggle: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 6, marginTop: -7, marginBottom: 2, paddingVertical: 5 },
+  passwordToggleText: { color: '#526C6D', fontSize: 12, fontWeight: '600' },
+  forgot: { alignSelf: 'center', paddingVertical: 13, borderBottomWidth: 3, borderColor: '#FF7D68' },
+  forgotText: { color: '#18383A', fontSize: 16, fontWeight: '800' },
   formError: { color: '#B6424B', fontSize: 12, lineHeight: 17, marginBottom: 5 },
   formSuccess: { color: '#248361', fontSize: 12, lineHeight: 17, marginBottom: 5 },
-  submit: { minHeight: 52, borderRadius: 15, marginTop: 9, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 11 },
-  submitText: { color: colors.paper, fontSize: 15, fontWeight: '800' },
-  pressed: { opacity: 0.85, transform: [{ scale: 0.99 }] },
+  submit: { minHeight: 60, borderRadius: 34, marginTop: 9, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 11, backgroundColor: '#003D42' },
+  submitText: { color: '#FFF9EF', fontSize: 18, fontWeight: '800' },
   submitDisabled: { opacity: 0.72 },
-  terms: { marginTop: 17, color: colors.muted, textAlign: 'center', fontSize: 10, lineHeight: 16 },
-  termsLink: { color: colors.navy, fontWeight: '700' },
+  rolePill: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 20, paddingHorizontal: 11, paddingVertical: 6 },
+  rolePillText: { fontSize: 11, fontWeight: '800' },
+  pressed: { opacity: 0.82, transform: [{ scale: 0.99 }] },
 });
