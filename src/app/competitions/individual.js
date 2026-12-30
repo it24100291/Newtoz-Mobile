@@ -74,13 +74,19 @@ function IndividualRegistrationContent() {
             <AppButton title="Prepare registration preview" onPress={createPreview} fullWidth />
 
             {preview && (
-              <AppCard variant="information" title="Individual registration preview" description="Preview only. The backend is not connected, so this is not a submitted registration.">
-                <PreviewRow label="Participant" value={`${preview.firstName.trim()} ${preview.lastName.trim()}`} colors={colors} />
-                <PreviewRow label="Email" value={preview.email} colors={colors} />
-                <PreviewRow label="Contact" value={preview.contactNumber.trim()} colors={colors} />
-                <PreviewRow label="Competition" value={preview.competition.trim()} colors={colors} />
-                <PreviewRow label="Institution" value={preview.institution.trim()} colors={colors} />
-              </AppCard>
+              <>
+                <AppCard variant="information" title="Individual registration preview" description="Preview only. The backend is not connected, so this is not a submitted registration.">
+                  <PreviewRow label="Participant" value={`${preview.firstName.trim()} ${preview.lastName.trim()}`} colors={colors} />
+                  <PreviewRow label="Email" value={preview.email} colors={colors} />
+                  <PreviewRow label="Contact" value={preview.contactNumber.trim()} colors={colors} />
+                  <PreviewRow label="Competition" value={preview.competition.trim()} colors={colors} />
+                  <PreviewRow label="Institution" value={preview.institution.trim()} colors={colors} />
+                </AppCard>
+                <AppCard variant="information" title="Payment screen previews" description="These screens use sample payment values. No payment will be processed.">
+                  <AppButton title="Preview payment success" onPress={() => router.push({ pathname: '/competitions/payment-success', params: { eventName: preview.competition.trim(), registrationType: 'Individual', participantName: `${preview.firstName.trim()} ${preview.lastName.trim()}`, participantEmail: preview.email } })} fullWidth />
+                  <AppButton title="Preview payment failure" variant="outline" onPress={() => router.push({ pathname: '/competitions/payment-failure', params: { eventName: preview.competition.trim(), registrationType: 'Individual', participantName: `${preview.firstName.trim()} ${preview.lastName.trim()}`, participantEmail: preview.email } })} fullWidth />
+                </AppCard>
+              </>
             )}
             <AppButton title="Back to competition choices" variant="outline" onPress={() => router.replace('/competitions')} fullWidth />
           </View>

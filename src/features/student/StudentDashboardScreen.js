@@ -144,6 +144,22 @@ function StudentDashboardContent() {
               <Text style={styles.announcementTitle}>{sampleDashboardData.announcement.title}</Text>
               <Text style={styles.announcementSubtitle}>{sampleDashboardData.announcement.subtitle}</Text>
             </View>
+
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Competitions. Open competition registration."
+              onPress={() => router.push('/competitions')}
+              style={({ pressed }) => [styles.competitionsCard, pressed && styles.pressed]}
+            >
+              <View style={styles.competitionsIcon}>
+                <MaterialCommunityIcons name="trophy-outline" size={25} color={palette.darkTeal} />
+              </View>
+              <View style={styles.competitionsCopy}>
+                <Text style={styles.competitionsTitle}>Competitions</Text>
+                <Text style={styles.competitionsSubtitle}>Explore individual and team registration</Text>
+              </View>
+              <MaterialCommunityIcons name="arrow-right" size={21} color={palette.darkTeal} />
+            </Pressable>
           </View>
         </ScrollView>
 
@@ -232,6 +248,11 @@ const styles = StyleSheet.create({
   announcementDot: { position: 'absolute', top: 8, width: 15, height: 15, borderRadius: 8, backgroundColor: palette.darkTeal },
   announcementTitle: { color: palette.darkTeal, fontSize: 18, lineHeight: 23, fontWeight: '900', textAlign: 'center' },
   announcementSubtitle: { color: palette.darkTeal, fontSize: 15, lineHeight: 20, marginTop: 2, textAlign: 'center' },
+  competitionsCard: { minHeight: 76, flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 14, paddingHorizontal: 14, paddingVertical: 12, borderWidth: 1.5, borderColor: palette.line, borderRadius: 14, backgroundColor: '#F4FBFA' },
+  competitionsIcon: { width: 46, height: 46, alignItems: 'center', justifyContent: 'center', borderRadius: 15, backgroundColor: palette.yellow },
+  competitionsCopy: { flex: 1, minWidth: 0, gap: 3 },
+  competitionsTitle: { color: palette.darkTeal, fontSize: 17, lineHeight: 21, fontWeight: '800' },
+  competitionsSubtitle: { color: palette.muted, fontSize: 12, lineHeight: 17 },
   navigationSafe: { backgroundColor: palette.white },
   bottomNavigation: { minHeight: 73, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 5, borderTopWidth: 2, borderColor: palette.line, backgroundColor: palette.white },
   navigationItem: { flex: 1, minWidth: 0, minHeight: 66, alignItems: 'center', justifyContent: 'center', paddingTop: 5 },
