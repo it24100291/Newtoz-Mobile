@@ -160,6 +160,38 @@ function StudentDashboardContent() {
               </View>
               <MaterialCommunityIcons name="arrow-right" size={21} color={palette.darkTeal} />
             </Pressable>
+
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Past Papers. Open past papers and marking schemes."
+              onPress={() => router.push('/student/past-papers')}
+              style={({ pressed }) => [styles.competitionsCard, pressed && styles.pressed]}
+            >
+              <View style={styles.competitionsIcon}>
+                <MaterialCommunityIcons name="file-document-multiple-outline" size={25} color={palette.darkTeal} />
+              </View>
+              <View style={styles.competitionsCopy}>
+                <Text style={styles.competitionsTitle}>Past Papers</Text>
+                <Text style={styles.competitionsSubtitle}>Find and download study papers</Text>
+              </View>
+              <MaterialCommunityIcons name="arrow-right" size={21} color={palette.darkTeal} />
+            </Pressable>
+
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Marking Schemes. Open marking schemes."
+              onPress={() => router.push('/student/marking-schemes')}
+              style={({ pressed }) => [styles.competitionsCard, pressed && styles.pressed]}
+            >
+              <View style={styles.competitionsIcon}>
+                <MaterialCommunityIcons name="clipboard-text-search-outline" size={25} color={palette.darkTeal} />
+              </View>
+              <View style={styles.competitionsCopy}>
+                <Text style={styles.competitionsTitle}>Marking Schemes</Text>
+                <Text style={styles.competitionsSubtitle}>Review answer guide PDFs</Text>
+              </View>
+              <MaterialCommunityIcons name="arrow-right" size={21} color={palette.darkTeal} />
+            </Pressable>
           </View>
         </ScrollView>
 
