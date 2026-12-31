@@ -3,6 +3,7 @@ export const SAMPLE_PAYMENT = Object.freeze({
   registrationType: 'Individual',
   participantName: 'Sample Participant',
   participantEmail: 'participant@example.com',
+  participantPhone: '',
   teamName: '',
   amount: 2500,
   currency: 'LKR',
@@ -23,6 +24,7 @@ export function getPaymentPreview(params, status = 'success') {
     registrationType: paramValue(params, 'registrationType', SAMPLE_PAYMENT.registrationType),
     participantName: paramValue(params, 'participantName', SAMPLE_PAYMENT.participantName),
     participantEmail: paramValue(params, 'participantEmail', SAMPLE_PAYMENT.participantEmail),
+    participantPhone: paramValue(params, 'participantPhone', SAMPLE_PAYMENT.participantPhone),
     teamName: paramValue(params, 'teamName', SAMPLE_PAYMENT.teamName),
     amount: SAMPLE_PAYMENT.amount,
     currency: SAMPLE_PAYMENT.currency,
@@ -39,6 +41,7 @@ export function paymentRouteParams(payment) {
     registrationType: payment.registrationType,
     participantName: payment.participantName,
     participantEmail: payment.participantEmail,
+    participantPhone: payment.participantPhone || '',
     teamName: payment.teamName || '',
   };
 }
@@ -58,6 +61,7 @@ export function createEmailReceiptTemplate(payment) {
       `Payment status: ${status}`,
       `Amount: ${formatPaymentAmount(payment)}`,
       `Transaction reference: ${payment.transactionReference}`,
+      `Payment date: ${payment.paymentDate}`,
       `Registration reference: ${payment.registrationReference}`,
       '',
       'This preview was not sent and does not represent a real payment.',
@@ -67,5 +71,5 @@ export function createEmailReceiptTemplate(payment) {
 
 export function createSmsReceiptTemplate(payment) {
   const status = payment.status === 'success' ? 'PAID (sample)' : 'FAILED (sample)';
-  return `NEWTOZ sample: ${payment.participantName}, ${payment.eventName}. ${status}; ${formatPaymentAmount(payment)}. Txn ${payment.transactionReference}; Reg ${payment.registrationReference}. Not sent.`;
+  return `NEWTOZ sample: ${payment.participantName}, ${payment.eventName}. ${status}; ${formatPaymentAmount(payment)}. Txn ${payment.transactionReference}; Reg ${payment.registrationReference}.`;
 }
