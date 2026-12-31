@@ -1,7 +1,8 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import * as SMS from 'expo-sms';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppButton, AppCard, AppToast } from '../../components/ui';
 import { BrandMark } from '../../components/BrandMark';
@@ -127,6 +128,7 @@ function PaymentFailureContent() {
       </AppCard>
       {notice ? <AppToast variant={notice.variant} message={notice.message} autoDismissMs={0} onDismiss={() => setNotice(null)} /> : null}
       <AppButton title={retryHandled ? 'Retry unavailable' : 'Retry payment'} variant={retryHandled ? 'disabled' : 'primary'} disabled={retryHandled} onPress={retryPayment} fullWidth />
+      <AppButton title="Preview failed email and SMS receipts" variant="outline" onPress={() => router.push({ pathname: '/competitions/receipt-preview', params: { ...paymentRouteParams(payment), status: payment.status } })} fullWidth />
       <AppButton title="Return to previous screen" variant="outline" onPress={() => router.back()} fullWidth />
     </PaymentPreviewPage>
   );
@@ -161,6 +163,59 @@ function ReceiptPreviewContent() {
   const payment = getPaymentPreview(params, status);
   const email = createEmailReceiptTemplate(payment);
   const sms = createSmsReceiptTemplate(payment);
+  const actionLock = useRef(false);
+  const [busyAction, setBusyAction] = useState(null);
+  const [notice, setNotice] = useState(null);
+
+  async function shareEmailReceipt() {
+    if (actionLock.current) return;
+    actionLock.current = true;
+    setBusyAction('email');
+    setNotice(null);
+    try {
+      const result = await Share.share({
+        title: email.subject,
+        subject: email.subject,
+        message: `${email.subject}\n\n${email.body}`,
+      }, { dialogTitle: 'Share email receipt' });
+      setNotice(result.action === Share.dismissedAction
+        ? { variant: 'information', message: 'The share sheet was cancelled. No email was sent.' }
+        : { variant: 'information', message: 'Share handoff completed. Choose an email app to review and send the receipt; delivery is not confirmed.' });
+    } catch {
+      setNotice({ variant: 'error', message: 'Could not open the share sheet on this device.' });
+    } finally {
+      actionLock.current = false;
+      setBusyAction(null);
+    }
+  }
+
+  async function openSmsComposer() {
+    if (actionLock.current) return;
+    actionLock.current = true;
+    setBusyAction('sms');
+    setNotice(null);
+    try {
+      if (!(await SMS.isAvailableAsync())) {
+        setNotice({ variant: 'error', message: 'SMS is not available on this device.' });
+        return;
+      }
+      const addresses = payment.participantPhone ? [payment.participantPhone] : [];
+      const result = await SMS.sendSMSAsync(addresses, sms);
+      if (result.result === 'cancelled') {
+        setNotice({ variant: 'information', message: 'The SMS composer was cancelled. No message was sent.' });
+      } else if (result.result === 'sent') {
+        setNotice({ variant: 'information', message: 'The SMS composer reported a send action. Carrier delivery is not confirmed.' });
+      } else {
+        setNotice({ variant: 'information', message: 'The SMS composer returned an unknown status. Message delivery is not confirmed.' });
+      }
+    } catch {
+      setNotice({ variant: 'error', message: 'Could not open the SMS composer on this device.' });
+    } finally {
+      actionLock.current = false;
+      setBusyAction(null);
+    }
+  }
+
   return (
     <PaymentPreviewPage>
       <BackLink />
@@ -170,10 +225,13 @@ function ReceiptPreviewContent() {
       <AppCard title="Email receipt preview" description={`To: ${payment.participantEmail}`}>
         <Text style={styles.receiptSubject}>Subject: {email.subject}</Text>
         <Text selectable style={styles.receiptBody}>{email.body}</Text>
+        <AppButton title="Open email/share handoff" onPress={shareEmailReceipt} loading={busyAction === 'email'} disabled={busyAction !== null} fullWidth />
       </AppCard>
       <AppCard title="SMS receipt preview" description="Concise sample message">
         <Text selectable style={styles.receiptBody}>{sms}</Text>
+        <AppButton title="Open SMS composer" variant="outline" onPress={openSmsComposer} loading={busyAction === 'sms'} disabled={busyAction !== null} fullWidth />
       </AppCard>
+      {notice ? <AppToast variant={notice.variant} message={notice.message} autoDismissMs={0} onDismiss={() => setNotice(null)} /> : null}
       <AppButton title="Return to previous screen" variant="outline" onPress={() => router.back()} fullWidth />
     </PaymentPreviewPage>
   );

@@ -83,8 +83,8 @@ function IndividualRegistrationContent() {
                   <PreviewRow label="Institution" value={preview.institution.trim()} colors={colors} />
                 </AppCard>
                 <AppCard variant="information" title="Payment screen previews" description="These screens use sample payment values. No payment will be processed.">
-                  <AppButton title="Preview payment success" onPress={() => router.push({ pathname: '/competitions/payment-success', params: { eventName: preview.competition.trim(), registrationType: 'Individual', participantName: `${preview.firstName.trim()} ${preview.lastName.trim()}`, participantEmail: preview.email } })} fullWidth />
-                  <AppButton title="Preview payment failure" variant="outline" onPress={() => router.push({ pathname: '/competitions/payment-failure', params: { eventName: preview.competition.trim(), registrationType: 'Individual', participantName: `${preview.firstName.trim()} ${preview.lastName.trim()}`, participantEmail: preview.email } })} fullWidth />
+                  <AppButton title="Preview payment success" onPress={() => router.push({ pathname: '/competitions/payment-success', params: { eventName: preview.competition.trim(), registrationType: 'Individual', participantName: `${preview.firstName.trim()} ${preview.lastName.trim()}`, participantEmail: preview.email, participantPhone: preview.contactNumber.trim() } })} fullWidth />
+                  <AppButton title="Preview payment failure" variant="outline" onPress={() => router.push({ pathname: '/competitions/payment-failure', params: { eventName: preview.competition.trim(), registrationType: 'Individual', participantName: `${preview.firstName.trim()} ${preview.lastName.trim()}`, participantEmail: preview.email, participantPhone: preview.contactNumber.trim() } })} fullWidth />
                 </AppCard>
               </>
             )}
